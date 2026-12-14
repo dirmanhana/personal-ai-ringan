@@ -1,0 +1,24 @@
+# Alternatif Docker. Jalur utama repo ini adalah binary native +
+# systemd (lebih ringan). Compose ini hanya untuk New API; ZeroClaw
+# disarankan tetap native agar session WhatsApp persisten dan RAM
+# sekecil mungkin.
+#
+# Pemakaian:
+#   cp ../.env.example ../.env   # isi SESSION_SECRET
+#   docker compose up -d
+# Konsol hanya di localhost; admin masuk lewat SSH tunnel.
+
+services:
+  new-api:
+    image: calciumion/new-api:latest
+    container_name: new-api
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      TZ: Asia/Jakarta
+      SESSION_SECRET: ${SESSION_SECRET:?isi SESSION_SECRET di .env}
+      SQLITE_PATH: /data/new-api.db
+    volumes:
+      - ./data/new-api:/data
+    mem_limit: 512m

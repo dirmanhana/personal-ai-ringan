@@ -1,0 +1,56 @@
+# Contoh config ZeroClaw. Di VPS salin ke
+# /var/lib/personal-ai/zeroclaw/config.toml (config-dir sekaligus
+# tempat state runtime), isi nilai aslinya di server, chmod 600.
+# Jangan commit file aslinya.
+#
+# Bagian WhatsApp dan peer group mengikuti dokumentasi resmi ZeroClaw
+# (docs.zeroclaw.com, channels/whatsapp). Skema config bisa berubah
+# antar-versi: verifikasi kunci lain terhadap referensi config versi
+# yang terpasang sebelum menyalakan layanan.
+
+# --- Channel WhatsApp: satu nomor layanan, mode WhatsApp Web ---
+# Rilis resmi v0.9.0 sudah menyertakan WhatsApp Web (terverifikasi
+# uji lokal 13 Des 2026, lihat docs/hasil-uji.md). Pairing QR/pair-code
+# muncul di log saat pertama kali jalan. session_path harus persisten;
+# menghapusnya memaksa pairing ulang.
+[channels.whatsapp.utama]
+enabled = true
+session_path = "/var/lib/personal-ai/zeroclaw/wa.db"
+dm_policy = "allowlist"     # hanya DM dari nomor terdaftar
+group_policy = "ignore"     # grup tidak dilayani
+push_name = "Personal AI"   # nama tampil nomor layanan
+
+# --- Allowlist pengirim ---
+# Kosong = menolak semua orang (default aman). Isi nomor user dalam
+# format internasional. JANGAN pernah isi "*".
+[peer_groups.whatsapp_utama]
+channel = "whatsapp.utama"
+external_peers = [
+  # "+62812xxxxxxx",  # Nama User
+]
+
+# --- Provider model: arahkan ke New API lokal ---
+# Skema terverifikasi dari `zeroclaw config schema` v0.9.0.
+# uri adalah URL endpoint PENUH (bukan base URL): untuk New API
+# OpenAI-compatible, akhiri dengan /v1/chat/completions.
+# api_key = token yang diterbitkan New API (bukan key upstream asli).
+# Isi lewat `zeroclaw config set` agar tersimpan terenkripsi, jangan
+# commit nilai aslinya.
+[providers.models.custom.newapi]
+uri = "http://127.0.0.1:3000/v1/chat/completions"
+# api_key = "token-dari-new-api"
+model = "model-default"
+wire_api = "chat_completions"
+
+# --- Agent utama: satu agent melayani channel WhatsApp ---
+# risk_profile dan runtime_profile wajib merujuk entri yang ada,
+# walau isinya kosong (default).
+[agents.utama]
+enabled = true
+channels = ["whatsapp.utama"]
+model_provider = "custom.newapi"
+risk_profile = "default"
+runtime_profile = "default"
+
+[risk_profiles.default]
+[runtime_profiles.default]

@@ -1,0 +1,31 @@
+[Unit]
+Description=ZeroClaw - agent personal AI channel WhatsApp
+After=network-online.target new-api.service
+Wants=network-online.target
+Requires=new-api.service
+
+[Service]
+Type=simple
+User=personalai
+Group=personalai
+WorkingDirectory=/var/lib/personal-ai/zeroclaw
+# Config-dir berisi config.toml sekaligus state (data/, state/,
+# agents/) yang ditulis runtime, jadi tinggal di direktori data,
+# bukan /etc. Gateway hanya bind localhost.
+ExecStart=/opt/personal-ai/bin/zeroclaw --config-dir /var/lib/personal-ai/zeroclaw daemon --host 127.0.0.1 -p 19090
+Restart=on-failure
+RestartSec=3
+
+# Batas resource: agent harus tetap mungil.
+MemoryMax=256M
+CPUQuota=50%
+
+# Pengerasan dasar.
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/personal-ai/zeroclaw /var/lib/personal-ai/workspace
+
+[Install]
+WantedBy=multi-user.target

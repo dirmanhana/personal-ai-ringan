@@ -1,0 +1,28 @@
+[Unit]
+Description=New API - gateway pool API upstream
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=personalai
+Group=personalai
+WorkingDirectory=/var/lib/personal-ai/new-api
+EnvironmentFile=/etc/personal-ai/new-api.env
+ExecStart=/opt/personal-ai/bin/new-api
+Restart=on-failure
+RestartSec=3
+
+# Batas resource: gateway tidak boleh memakan VPS.
+MemoryMax=512M
+CPUQuota=100%
+
+# Pengerasan dasar.
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/personal-ai/new-api
+
+[Install]
+WantedBy=multi-user.target

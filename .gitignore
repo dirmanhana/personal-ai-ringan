@@ -1,0 +1,17 @@
+# Secret dan config asli: hanya di server, tidak pernah di git.
+.env
+config/*.env
+config/*.toml
+!config/*.example
+
+# Data runtime: database, session WhatsApp, workspace user, backup.
+data/
+backup/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# Binary hasil unduhan installer.
+bin/
